@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robolab"
+version = "0.1.0"
+description = "Run, watch, sweep and evaluate simulation experiments on one machine"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow"]
+
+[project.scripts]
+lab = "robolab.cli:main"
+
+[tool.setuptools]
+packages = ["robolab"]
