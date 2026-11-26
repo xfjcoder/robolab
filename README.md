@@ -84,6 +84,16 @@ $ lab n 0.75 0.85
 3. Every comparison on the same seeds, with a confidence interval; size the evaluation with `lab n`.
 4. A stage has a time budget; three negative levers in a row means stop or change approach.
 
+## Helper agents and process notes
+
+- `lab agents list / install`: three narrow helper agents for Claude Code: `scout` (read-only research),
+  `verifier` (re-checks a claimed result on fresh seeds with limited cores) and `reviewer` (read-only code
+  review for result-breaking bugs). One main session owns the project; helpers never compete with its runs.
+  See [docs/agents.md](docs/agents.md).
+- [docs/dynamic_skill_process.md](docs/dynamic_skill_process.md): how the arm pose and the throw/catch
+  tuning were chosen for arm + hand juggling (LP feasibility gate, pose families, SLSQP start, CEM in full
+  simulation, closing the cycle, randomised robustness, diagnosis). Reusable for other fast arm skills.
+
 ## Tests
 
 `python3 -m pytest -q` (about 20 s; real detached supervisors on a fake training script).

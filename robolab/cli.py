@@ -11,6 +11,7 @@
     lab sweep pilot --grid lr=1e-3,3e-4 --grid ent=0,0.01 --par 4 -- python3 train.py --lr {lr} --ent {ent} --run-name {name}
     lab rate 93 120 [80 120]        CI of a success rate, or of the difference of two
     lab n 0.75 0.85                 episodes per policy to tell two success rates apart
+    lab agents install              copy the helper agents (scout, verifier, reviewer) into ./.claude/agents
 """
 import argparse
 import json
@@ -185,6 +186,32 @@ def cmd_n(a):
           f"(5% test, power {a.power:.0%})")
 
 
+AGENTS_DIR = os.path.join(os.path.dirname(__file__), "agents")
+
+
+def agent_files():
+    return sorted(f for f in os.listdir(AGENTS_DIR) if f.endswith(".md"))
+
+
+def cmd_agents(a):
+    if a.action == "list":
+        for f in agent_files():
+            desc = next((l.split(":", 1)[1].strip() for l in open(os.path.join(AGENTS_DIR, f))
+                         if l.startswith("description:")), "")
+            print(f"{f[:-3]:10s} {desc[:110]}")
+        return
+    dest = os.path.join(a.project, ".claude", "agents")
+    os.makedirs(dest, exist_ok=True)
+    for f in agent_files():
+        src, dst = os.path.join(AGENTS_DIR, f), os.path.join(dest, f)
+        if os.path.exists(dst) and not a.force and open(dst).read() != open(src).read():
+            print(f"kept   {dst} (differs; --force to overwrite)")
+            continue
+        with open(src) as i, open(dst, "w") as o:
+            o.write(i.read())
+        print(f"wrote  {dst}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="lab", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd_name", required=True)
@@ -249,6 +276,12 @@ def main(argv=None):
     p.add_argument("p2", type=float)
     p.add_argument("--power", type=float, default=0.8, choices=[0.8, 0.9, 0.95])
     p.set_defaults(fn=cmd_n)
+
+    p = sub.add_parser("agents", help="helper agent definitions: list, or install into a project's .claude/agents")
+    p.add_argument("action", choices=["list", "install"])
+    p.add_argument("--project", default=".", help="project root (default: here)")
+    p.add_argument("--force", action="store_true", help="overwrite locally edited copies")
+    p.set_defaults(fn=cmd_agents)
 
     argv = sys.argv[1:] if argv is None else list(argv)
     cmd = []
