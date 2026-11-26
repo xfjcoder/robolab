@@ -18,11 +18,14 @@ def save_gif(frames, path, fps=25, loop=0):
     return path
 
 
-def shrink_gif(src, dst, scale=0.55, every=2, colors=64):
-    """A smaller copy for the repo (keep the full one elsewhere): resize, drop frames, fewer colours."""
+def shrink_gif(src, dst, scale=0.55, every=2, colors=64, method=Image.Quantize.FASTOCTREE):
+    """A smaller copy for the repo (keep the full one elsewhere): resize, drop frames, fewer colours.
+    Octree quantization by default: median cut merges small coloured objects (a ball, a marker) into the
+    large grey areas."""
     im = Image.open(src)
     d = im.info.get("duration", 40)
-    F = [f.convert("RGB").resize((max(1, round(f.width * scale)), max(1, round(f.height * scale)))).quantize(colors)
+    F = [f.convert("RGB").resize((max(1, round(f.width * scale)), max(1, round(f.height * scale))))
+         .quantize(colors, method=method)
          for i, f in enumerate(ImageSequence.Iterator(im)) if i % every == 0]
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
     F[0].save(dst, save_all=True, append_images=F[1:], duration=d * every, loop=0)
